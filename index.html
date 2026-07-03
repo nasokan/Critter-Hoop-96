@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BEAST JAM — Critter Hoops '96</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d0921; --wood1:#b96b2f; --wood2:#8a4a1d;
+    --magenta:#ff2d78; --cyan:#19e3ff; --jam:#ff9f1c; --lime:#3ecf4a; --red:#ff3b3b;
+    --panel:#171038; --panel2:#221752;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--ink);}
+  body{font-family:'Press Start 2P', monospace; color:#fff; touch-action:manipulation; user-select:none; -webkit-user-select:none;}
+  #crt{position:fixed; inset:0; pointer-events:none; z-index:99;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 2px, transparent 2px 4px); mix-blend-mode:multiply;}
+  #app{height:100%; max-width:520px; margin:0 auto; position:relative; display:flex; flex-direction:column;}
+  .screen{display:none; flex-direction:column; height:100%; padding:14px 14px calc(14px + env(safe-area-inset-bottom));}
+  .screen.active{display:flex;}
+
+  /* ---------- TITLE ---------- */
+  #title{justify-content:center; align-items:center; text-align:center; gap:15px;
+    background:radial-gradient(circle at 50% 20%, rgba(255,45,120,.25), transparent 55%),
+      radial-gradient(circle at 50% 95%, rgba(25,227,255,.18), transparent 50%), var(--ink);}
+  .logo{font-size:clamp(34px, 11vw, 56px); line-height:1.05; transform:skew(-6deg); color:var(--jam);
+    text-shadow:3px 3px 0 var(--magenta), 6px 6px 0 #5a0d2c, 0 0 24px rgba(255,159,28,.6); letter-spacing:2px;}
+  .logo small{display:block; font-size:clamp(11px,3.4vw,16px); color:var(--cyan); text-shadow:2px 2px 0 #0a4a57; margin-top:10px;}
+  .tag{font-size:9px; color:#b9aef0; line-height:1.9; max-width:330px;}
+  .blink{animation:blink 1.1s steps(2) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .titleball{width:84px; height:84px; image-rendering:pixelated;}
+
+  /* ---------- BUTTONS ---------- */
+  .btn{font-family:inherit; font-size:12px; color:#fff; cursor:pointer; background:var(--magenta); border:3px solid #fff;
+    box-shadow:0 5px 0 #8f0f3f, 0 0 0 3px #000; padding:16px 20px; min-height:52px; width:100%;
+    text-transform:uppercase; letter-spacing:1px; line-height:1.4; transition:transform .05s;}
+  .btn:active{transform:translateY(4px); box-shadow:0 1px 0 #8f0f3f, 0 0 0 3px #000;}
+  .btn.cyan{background:#0e7e97; box-shadow:0 5px 0 #074552, 0 0 0 3px #000;}
+  .btn.cyan:active{box-shadow:0 1px 0 #074552, 0 0 0 3px #000;}
+  .btn.jam{background:#d97a06; box-shadow:0 5px 0 #7a4503, 0 0 0 3px #000;}
+  .btn.jam:active{box-shadow:0 1px 0 #7a4503, 0 0 0 3px #000;}
+  .btn.ghostbtn{background:#3a2a78; box-shadow:0 5px 0 #1d1442, 0 0 0 3px #000;}
+  .btn.ghostbtn:active{box-shadow:0 1px 0 #1d1442, 0 0 0 3px #000;}
+  .btn.ace{background:#8a6d00; box-shadow:0 5px 0 #4a3a00, 0 0 0 3px #000;}
+  .btn.ace:active{box-shadow:0 1px 0 #4a3a00, 0 0 0 3px #000;}
+  .btn:disabled{opacity:.35;}
+  .btn .sub{display:block; font-size:8px; margin-top:6px; color:#ffe9a8;}
+  .eff-up{color:#7dff8e;} .eff-down{color:#ff8e8e;}
+  .archtag{display:inline-block; font-size:7px; padding:2px 5px; margin-top:5px; background:#000; border:2px solid #ffe9a8; color:#ffe9a8;}
+
+  /* ---------- PICK / RECRUIT ---------- */
+  #pick h2, #recruit h2{font-size:13px; color:var(--cyan); text-align:center; margin:6px 0 2px; text-shadow:2px 2px 0 #06323b;}
+  .hint{font-size:8px; color:#b9aef0; text-align:center; line-height:1.8; margin-bottom:8px;}
+  .cards{flex:1; overflow-y:auto; display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:4px 2px;}
+  .card{background:var(--panel); border:3px solid #3a2a78; padding:10px 8px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer;}
+  .card.sel{border-color:var(--jam); background:var(--panel2); box-shadow:0 0 0 2px #000, 0 0 16px rgba(255,159,28,.5);}
+  .card canvas{width:72px; height:72px; image-rendering:pixelated;}
+  .card .nm{font-size:10px;}
+  .typechip{font-size:7px; padding:4px 7px; border:2px solid #000; color:#000;}
+  .statrow{width:100%; display:flex; align-items:center; gap:5px; font-size:7px; color:#9b90d8;}
+  .bar{flex:1; height:7px; background:#0b0720; border:2px solid #000; position:relative;}
+  .bar i{position:absolute; inset:0; right:auto; background:var(--cyan);}
+  .spec{font-size:7px; color:#ffce6a; line-height:1.6;}
+  .pickfoot{padding-top:10px;}
+
+  /* ---------- GAME ---------- */
+  #game{padding:10px 10px calc(10px + env(safe-area-inset-bottom));}
+  .scoreboard{display:flex; align-items:stretch; justify-content:space-between; background:#000; border:3px solid #3a2a78; padding:7px 10px; gap:8px;}
+  .sb-team{flex:1; text-align:center;}
+  .sb-team .lbl{font-size:7px; color:#9b90d8; letter-spacing:1px;}
+  .sb-team .pts{font-size:24px; margin-top:4px;}
+  .sb-team.you .pts{color:var(--cyan); text-shadow:0 0 10px rgba(25,227,255,.7);}
+  .sb-team.cpu .pts{color:var(--magenta); text-shadow:0 0 10px rgba(255,45,120,.7);}
+  .sb-mid{text-align:center; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:96px;}
+  .sb-mid .poss{font-size:8px; color:var(--jam);}
+  .sb-mid .fire{font-size:7px; color:var(--red); visibility:hidden;}
+  .sb-mid .fire.on{visibility:visible; animation:blink .5s steps(2) infinite;}
+  .sb-mid .fire.inf{color:#ffd21f;}
+  .heat{font-size:6px; color:var(--magenta); visibility:hidden;}
+  .heat.on{visibility:visible; animation:blink .6s steps(2) infinite;}
+
+  .court{flex:1; position:relative; margin:8px 0; border:3px solid #3a2a78; overflow:hidden; min-height:168px;
+    background:linear-gradient(rgba(13,9,33,.55), rgba(13,9,33,0) 45%),
+      repeating-linear-gradient(90deg, var(--wood1) 0 26px, var(--wood2) 26px 52px);}
+  .crowd{position:absolute; top:0; left:0; right:0; height:34%;
+    background:radial-gradient(circle at 10% 80%, #ff2d78 2px, transparent 3px),
+      radial-gradient(circle at 30% 60%, #19e3ff 2px, transparent 3px),
+      radial-gradient(circle at 55% 85%, #ffd21f 2px, transparent 3px),
+      radial-gradient(circle at 75% 55%, #3ecf4a 2px, transparent 3px),
+      radial-gradient(circle at 92% 75%, #ff9f1c 2px, transparent 3px), #07051a;
+    background-size:90px 50px; border-bottom:3px solid #000;}
+  .midline{position:absolute; left:50%; top:34%; bottom:0; width:3px; background:rgba(255,255,255,.35);}
+  .circle{position:absolute; left:50%; top:64%; width:90px; height:90px; transform:translate(-50%,-50%); border:3px solid rgba(255,255,255,.35); border-radius:50%;}
+  .hoopR{position:absolute; right:6px; top:36%; width:10px; height:54px; background:#e8e8e8; border:2px solid #000; z-index:15;}
+  .hoopR::after{content:""; position:absolute; left:-26px; top:30px; width:26px; height:6px; background:var(--jam); border:2px solid #000;}
+  .hoopL{position:absolute; left:6px; top:36%; width:10px; height:54px; background:#e8e8e8; border:2px solid #000; z-index:15;}
+  .hoopL::after{content:""; position:absolute; right:-26px; top:30px; width:26px; height:6px; background:var(--jam); border:2px solid #000;}
+  .pcrit, .ccrit{position:absolute; bottom:8%; width:92px; height:92px; image-rendering:pixelated; z-index:20; transform-origin:center bottom;}
+  .pcrit{left:14%;}
+  .ccrit{right:14%; transform:scaleX(-1);}
+  .pcrit.onfire{filter:drop-shadow(0 0 6px #ff5a1f) drop-shadow(0 0 12px #ffd21f);}
+  .pcrit.inferno{filter:drop-shadow(0 0 8px #ff2d2d) drop-shadow(0 0 18px #ffd21f) brightness(1.15);}
+  .ccrit.heated{filter:drop-shadow(0 0 7px #ff2d78) drop-shadow(0 0 14px #ff2d78);}
+  .ccrit.tell-dunk{filter:drop-shadow(0 0 8px #ff9f1c) drop-shadow(0 0 16px #ff5a1f) brightness(1.1);}
+  .ccrit.tell-three{filter:drop-shadow(0 0 8px #19e3ff) drop-shadow(0 0 16px #19e3ff) brightness(1.1);}
+  .ccrit.tell-spec{filter:drop-shadow(0 0 8px #a85cff) drop-shadow(0 0 18px #ff2d78) brightness(1.18);}
+  .ghosted{opacity:.45 !important;}
+  .acting{animation:none !important;}
+  .vsname{position:absolute; font-size:7px; color:#fff; text-shadow:2px 2px 0 #000; bottom:2%; z-index:21;}
+  .vsname.p{left:8%;} .vsname.c{right:8%; text-align:right;}
+  .gameball{position:absolute; left:0; top:0; width:24px; height:24px; image-rendering:pixelated; display:none; z-index:30;}
+
+  .fxlayer{position:absolute; inset:0; pointer-events:none; z-index:40; overflow:hidden;}
+  .fxs{position:absolute; image-rendering:pixelated; will-change:transform,opacity;}
+  .pop{position:absolute; font-size:15px; line-height:1; color:#ffd21f; text-shadow:2px 2px 0 #000, 0 0 8px rgba(255,210,31,.6); z-index:45; white-space:nowrap; pointer-events:none; font-family:inherit;}
+  .flash{position:absolute; inset:0; background:#fff; opacity:0; z-index:38; pointer-events:none;}
+  .court.shk-sm{animation:shkSm .26s linear;}
+  .court.shk-lg{animation:shkLg .42s linear;}
+  @keyframes shkSm{20%{transform:translate(2px,-1px)}40%{transform:translate(-2px,1px)}60%{transform:translate(1px,1px)}80%{transform:translate(-1px,0)}}
+  @keyframes shkLg{15%{transform:translate(-4px,2px)}30%{transform:translate(5px,-2px)}45%{transform:translate(-4px,1px)}60%{transform:translate(3px,2px)}75%{transform:translate(-2px,-1px)}}
+
+  @keyframes bobP{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  @keyframes bobC{0%,100%{transform:scaleX(-1) translateY(0);}50%{transform:scaleX(-1) translateY(-5px);}}
+  .pcrit{animation:bobP 1.1s steps(2) infinite;}
+  .ccrit{animation:bobC 1.1s steps(2) infinite .55s;}
+
+  /* ---------- ACTION PANEL ---------- */
+  .actionpanel{display:flex; flex-direction:column; gap:7px;}
+  .pipsrow{display:flex; gap:8px;}
+  .pipchip{flex:1; display:flex; align-items:center; justify-content:space-between; gap:6px;
+    background:#000; border:2px solid #3a2a78; padding:6px 8px; font-size:7px; color:#9b90d8;}
+  .pipchip.activechip{border-color:var(--cyan); color:#fff;}
+  .pips{letter-spacing:2px; font-size:9px;}
+  .pips .on{color:var(--lime);} .pips .off{color:#2a2350;}
+  .acestar{color:#ffd21f;} .acestar.used{color:#2a2350;}
+  .promptline{font-size:9px; color:var(--jam); text-align:center; line-height:1.7; min-height:30px;}
+  .moves{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .moves .btn{padding:11px 8px; font-size:10px; min-height:62px;}
+  .swaprow{display:flex; gap:8px;}
+  .swaprow .btn{font-size:9px; min-height:44px; padding:10px;}
+  .meterwrap{display:none; flex-direction:column; gap:10px;}
+  .meterwrap.show{display:flex;}
+  .meter{position:relative; height:46px; background:#1a0f08; border:3px solid #fff; box-shadow:0 0 0 3px #000;}
+  .meter.defense{background:#08101a;}
+  .zone{position:absolute; top:0; bottom:0; background:#1f9e3a;}
+  .meter.defense .zone{background:#1a5e9e;}
+  .zone .core{position:absolute; top:0; bottom:0; left:35%; right:35%; background:#7dff8e;}
+  .meter.defense .zone .core{background:#7dd2ff;}
+  .cursor{position:absolute; top:-6px; bottom:-6px; width:6px; background:#fff; box-shadow:0 0 8px #fff;}
+  .stopbtn{font-size:15px; padding:18px;}
+  .rebwrap{display:none; flex-direction:column; gap:8px;}
+  .rebwrap.show{display:flex;}
+  .rebbars{display:flex; flex-direction:column; gap:5px;}
+  .rebbar{display:flex; align-items:center; gap:8px; font-size:7px;}
+  .rebbar .bar{height:12px;}
+  .rebbar.you .bar i{background:var(--cyan);}
+  .rebbar.cpu .bar i{background:var(--magenta);}
+  .mashbtn{font-size:15px; padding:18px;}
+
+  #announce{position:absolute; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; z-index:50; text-align:center;}
+  #announce.show{display:flex;}
+  #announce span{font-size:clamp(22px, 8vw, 40px); transform:skew(-8deg) rotate(-4deg); color:var(--jam);
+    text-shadow:3px 3px 0 var(--magenta), 6px 6px 0 #000, 0 0 30px rgba(255,159,28,.8); animation:pop .85s ease-out; padding:0 10px; line-height:1.3;}
+  @keyframes pop{0%{transform:skew(-8deg) rotate(-4deg) scale(.2); opacity:0;}
+    35%{transform:skew(-8deg) rotate(-4deg) scale(1.18); opacity:1;} 100%{transform:skew(-8deg) rotate(-4deg) scale(1);}}
+
+  /* ---------- INTRO / RESULT / RECRUIT / CHAMP ---------- */
+  #intro, #result, #recruit, #champ{justify-content:center; align-items:center; text-align:center; gap:16px;}
+  .bigword{font-size:clamp(20px,7vw,34px); color:var(--magenta); transform:skew(-6deg); text-shadow:3px 3px 0 #5a0d2c, 0 0 22px rgba(255,45,120,.6); line-height:1.4;}
+  .bigword.gold{color:var(--jam); text-shadow:3px 3px 0 #7a4503, 0 0 22px rgba(255,159,28,.7);}
+  .subword{font-size:10px; color:var(--cyan); line-height:1.9; max-width:340px;}
+  .duo{display:flex; gap:26px; align-items:flex-end;}
+  .duo canvas{width:84px; height:84px; image-rendering:pixelated;}
+  .finalscore{font-size:22px;}
+  .finalscore .y{color:var(--cyan);} .finalscore .c{color:var(--magenta);}
+  .recruitcards{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+
+  #mute{position:fixed; top:8px; right:8px; z-index:60; width:44px; height:44px; background:#000; color:#fff; border:3px solid #3a2a78; font-family:inherit; font-size:14px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .blink, .sb-mid .fire.on, .heat.on{animation:none;}
+    #announce span{animation:none;}
+    .pcrit,.ccrit{animation:none;}
+    .court.shk-sm,.court.shk-lg{animation:none;}
+  }
+</style>
+</head>
+<body>
+<div id="crt"></div>
+<button id="mute" aria-label="Toggle sound">♪</button>
+<div id="app">
+
+  <section class="screen active" id="title">
+    <canvas class="titleball" id="titleball" width="9" height="9"></canvas>
+    <div class="logo">BEAST<br>JAM<small>CRITTER HOOPS '96</small></div>
+    <div class="tag">PICK YOUR SQUAD. READ THE DEFENSE. SPEND YOUR PIPS. RECRUIT THE FALLEN. TAKE THE NEON CROWN.</div>
+    <button class="btn jam" id="startbtn">INSERT COIN ▸ START</button>
+    <div class="tag blink">15 CRITTERS · 6 ARENAS · NO MERCY.</div>
+  </section>
+
+  <section class="screen" id="pick">
+    <h2 id="pickTitle">CHOOSE YOUR SQUAD</h2>
+    <div class="hint">TAP 2 · TYPE WHEEL: FIRE ▸ GRASS ▸ ROCK ▸ VOLT ▸ WATER ▸ GHOST ▸ FIRE · WIN GAMES TO RECRUIT</div>
+    <div class="cards" id="rosterCards"></div>
+    <div class="pickfoot"><button class="btn" id="confirmPick" disabled>TIP-OFF!</button></div>
+  </section>
+
+  <section class="screen" id="intro">
+    <div class="subword" id="introArena">GAME 1 OF 6</div>
+    <div class="bigword" id="introTeam"></div>
+    <div class="duo" id="introDuo"></div>
+    <div class="subword" id="introBlurb"></div>
+    <button class="btn jam" id="introGo">JUMP BALL ▸</button>
+  </section>
+
+  <section class="screen" id="game">
+    <div class="scoreboard">
+      <div class="sb-team you"><div class="lbl">YOU</div><div class="pts" id="ptsYou">0</div></div>
+      <div class="sb-mid">
+        <div class="poss" id="possLbl">POSS 1/8</div>
+        <div class="fire" id="fireLbl">🔥 ON FIRE 🔥</div>
+      </div>
+      <div class="sb-team cpu"><div class="lbl" id="cpuLbl">CPU</div><div class="pts" id="ptsCpu">0</div><div class="heat" id="heatLbl">HEATING UP</div></div>
+    </div>
+
+    <div class="court" id="court">
+      <div class="crowd"></div>
+      <div class="midline"></div><div class="circle"></div>
+      <div class="hoopL"></div><div class="hoopR"></div>
+      <canvas class="pcrit" id="pSprite" width="20" height="20"></canvas>
+      <canvas class="ccrit" id="cSprite" width="20" height="20"></canvas>
+      <canvas class="gameball" id="ballSprite" width="9" height="9"></canvas>
+      <div class="vsname p" id="pName"></div>
+      <div class="vsname c" id="cName"></div>
+      <div class="flash" id="flashEl"></div>
+      <div class="fxlayer" id="fxLayer"></div>
+      <div id="announce"><span id="announceTxt"></span></div>
+    </div>
+
+    <div class="actionpanel">
+      <div class="pipsrow" id="pipsRow"></div>
+      <div class="promptline" id="promptline">YOUR BALL!</div>
+      <div id="moveButtons" class="moves"></div>
+      <div class="swaprow" id="swapRow"><button class="btn ghostbtn" id="swapBtn">SWAP ▸</button></div>
+      <div class="meterwrap" id="meterWrap">
+        <div class="meter" id="meter">
+          <div class="zone" id="zone"><div class="core"></div></div>
+          <div class="cursor" id="cursor"></div>
+        </div>
+        <button class="btn jam stopbtn" id="stopBtn">TAP TO SHOOT!</button>
+      </div>
+      <div class="rebwrap" id="rebWrap">
+        <div class="rebbars">
+          <div class="rebbar you"><span>YOU</span><div class="bar"><i id="rebYou"></i></div></div>
+          <div class="rebbar cpu"><span>CPU</span><div class="bar"><i id="rebCpu"></i></div></div>
+        </div>
+        <button class="btn cyan mashbtn" id="mashBtn">MASH FOR THE BOARD!</button>
+      </div>
+      <button class="btn cyan" id="nextBtn" style="display:none">NEXT ▸</button>
+    </div>
+  </section>
+
+  <section class="screen" id="result">
+    <div class="bigword" id="resultWord">VICTORY!</div>
+    <div class="finalscore"><span class="y" id="fsYou">0</span> — <span class="c" id="fsCpu">0</span></div>
+    <div class="subword" id="resultBlurb"></div>
+    <button class="btn jam" id="resultBtn">CONTINUE ▸</button>
+  </section>
+
+  <section class="screen" id="recruit">
+    <h2>A WILD RECRUIT APPEARS!</h2>
+    <div class="hint">THE LOSERS RESPECT STRENGTH. TAP ONE TO JOIN YOUR ROSTER.</div>
+    <div class="recruitcards" id="recruitCards"></div>
+    <button class="btn ghostbtn" id="skipRecruit">NO THANKS ▸</button>
+  </section>
+
+  <section class="screen" id="champ">
+    <div class="bigword gold">🏆 NEON CROWN 🏆</div>
+    <div class="subword">YOU ARE THE BEAST JAM CHAMPION!<br><br>GOLDFANG BOWS TO NO ONE... EXCEPT YOU.<br>THE WHOLE LEAGUE JOINS YOUR ROSTER.</div>
+    <div class="duo" id="champDuo"></div>
+    <button class="btn jam" id="champBtn">FREE PLAY ▸ RUN IT BACK</button>
+  </section>
+
+</div>
+<script>
+const SPRITES = {
+SCORCH:{pal:{A:"#ff8a3d",B:"#e8392b",C:"#b54414",D:"#ffd21f",E:"#7d1d10"},rows:["........B...........",".......BDB..........","......BDDB..........",".....BBDDBB.........","....KAADDAAK........","...KAAAAAAAAK.......","..KAAAAAAAAAAK......",".KAAWWKAAKWWAAK.....",".KAAWKKAAKKWAAK.....",".KAAAAAAAAAAAAK.....",".KAAAKAAAAKAAAK.....","..KAAKWKKWKAAK......","..KAAAKKKKAAAK......","...KCAAAAAACK.......","..KAACAAAACAAKDD....",".KAAACAAAACAAKBDB...",".KAAACAAAACAAK.BDB..","..KAAAAAAAAAAK..KK..","...KAAK..KAAK.......","...KKKK..KKKK......."]},
+RIPTIDE:{pal:{A:"#2e9cff",B:"#15e0d6",C:"#1a6fd1",D:"#9be8ff",E:"#0d3f8c"},rows:[".........KK.........","........KBBK...KD...","........KBBK..KDDK..",".......KBBBBK...KD..","....KKAABBBBAAKK....","...KAAAAABBAAAAAK...","..KAAAAAAAAAAAAAAK..",".KAAKKWWAAAAKKWWAK..",".KAAAKWKAAAAAKWKAK..",".KAAAAAAAAAAAAAAAK..",".KCAAAAAKKKKAAAACK..",".KCAAAAAAAAAAAAACK..","..KAABBBBBBBBBBAK...","..KAABDDBBBBDDBAK...","...KAABBBBBBBBAK....","....KAABBBBBBAK.....",".....KAAAAAAK.......","...KKAAK..KAAKK.....","..KAAAK....KAAAK....","...KKK......KKK....."]},
+BRAMBLE:{pal:{A:"#3ecf4a",B:"#1f8f3a",C:"#176b2c",D:"#a8f25e",E:"#5b3a1d"},rows:[".........KE.........","........KDEK........",".......KDDEDK.......","........KKEK........",".KK......KE.....KK..","KBBK....KKEKK..KBBK.","KBDBKKKAAAAAAKKBDBK.",".KBBKAAAAAAAAAKBBK..","..KKAAAAAAAAAAAKK...","..KAACCCAAACCCAAK...",".KAACWWCAAACWWCAAK..",".KAACWKCAAACWKCAAK..",".KAAACCAAAAACCAAAK..",".KAAAAAAKKKAAAAAAK..",".KAAAAAKWKWKAAAAAK..","..KAAAAAKKKAAAAAK...","..KBAAAAAAAAAAAB....","...KKAAK...KAAKK....","....KEEK...KEEK.....","....KKK.....KKK....."]},
+VOLTAGE:{pal:{A:"#aebad1",B:"#6b7da3",C:"#39456b",D:"#ffd21f",E:"#ff8a00"},rows:["...KD......KD.......","...KDD.....KDD......","....KDK.....KDK.....","....KKKK..KKKK......","...KAAAAKKAAAAK.....","..KAAAAAAAAAAAAAK...",".KAAAAAAAAAAAAAAAK..",".KACCCKAAAAAKCCCAK..",".KAKWWKAAAAAKWWKAK..",".KAKKWKAAAAAKWKKAK..",".KAAAAAAAAAAAAAAAK..",".KAAACCCCCCCAAAAAK..","..KBAAAAAAAAAAABK...","...KKBBAABBAABKK....",".....KKKDKKKKK......","........KDDK........",".......KDDK.........","........KDDDK.......","..........KDDK......",".........KDK........"]},
+BOULDER:{pal:{A:"#9aa3ad",B:"#5d6770",C:"#454d55",D:"#3ecf4a",E:"#c8d2dc"},rows:["....KKKKKKKKKKK.....","...KBBBBBBBBBBBK....","..KBADDDAAAAAAABK...",".KDDDAAAAAAAAAAABK..",".KDDAAAACAAAAAAAAK..",".KAAKKKAAAAKKKAAAK..",".KAAKWWKAAKWWKAAAK..",".KAAKKWKAAKKWKAACK..",".KAAAAAAAAAAAAAACK..",".KAAAKKKKKKKKAAAAK..",".KAACKEEEEEEKCAAAK..",".KAAAKKKKKKKKAAAAK..","KBAAAAAAAAAAAAAABBK.","KBAAAAAACAAAAAAABBK.","KBAAACAAAAAAACAABBK.",".KAAAAAAAAAAAAAAAK..",".KAAAAKKKKKKAAAAAK..","..KAAAK....KAAAK....","..KBBBK....KBBBK....","...KKK......KKK....."]},
+SPECTRA:{pal:{A:"#a85cff",B:"#5d2bb8",C:"#3d1a82",D:"#e3c2ff",E:"#ff2d78"},rows:["........KKKK........","......KKAAAAKK......",".....KAAAAAAAAK.....","....KAAAAAAAAAAK....","...KAAAAAAAAAAAAK...","...KAKWWKAAKWWKAK...","...KAKWEKAAKEWKAK...","...KAAAAAAAAAAAAK...","...KAAKAAAAAAKAAK...","...KAAAKWKKKKAAAK...","KK.KAAAAKKKKAAAAK.KK","KDK.KAAAAAAAAAAK.KDK","KDK.KAAKBBBKAAAK.KDK",".K..KAAKBKBKAAAK..K.","....KAAKBBKAAAAK....","....KAAAAAAAAAK.....","....KAABKAABKAK.....",".....KBK.KBK.KK.....","......K...K..K......","...................."]},
+GOLDFANG:{pal:{A:"#ffce3a",B:"#c2851a",C:"#8f5c0e",D:"#ff2d78",E:"#fff1b8"},rows:["....KK..KK..KK......","....KAK.KAK.KAK.....",".KK.KAAKKAAKKAAK.KK.","KBBKKADAADAADAKKBBK.","KBABKKKKKKKKKKKKBABK","KAABAAAAAAAAAAAABAAK",".KAAAAAAAAAAAAAAAAK.",".KAKEWKAAAAAAKWEKAK.",".KAKWKKAAAAAAKKWKAK.",".KAAAAAAACCAAAAAAAK.",".KAAAAAACAACAAAAAAK.",".KCAAAKKKKKKKKAAACK.",".KCAAKWWKDDKWWKAACK.","..KAAKWWKKKKWWKAAK..","..KBAAKKAAAAKKAABK..","...KBBAAAAAAAABBK...","....KAAAAAAAAAAK....","....KAAK....KAAK....","....KCCK....KCCK....",".....KK......KK....."]},
+MAGMITE:{pal:{A:"#4a4350",B:"#ff8a3d",C:"#2e2933",D:"#ff5a1f",E:"#ffd21f"},rows:["....................","....................","........KKKKK.......","......KKAAAAAKK.....",".....KAAAAAAAAAK....","....KAAADDAAAAAK....","...KAADDCCDDAAAAK...","...KAADCCCCDAAAAK...","...KAADCECCDDAAAK...","...KAADDCCCDAAAAK...","...KAAADDDDAAAAAK...","...KAAAAAAAAAAAAK...","..KKKAAAAAAAAAAAK...",".KBBKKAAAAAAAAAK....","KBBBBKKKKKKKKKK.....","KBWWKBBBBBBBBBK.....","KBWKKBBBBBBBBBBK....","KBBBBBBBBBBBBBBBK...",".KBBBBBBBBBBBBBBBK..","..KKKKKKKKKKKKKKKK.."]},
+SNAPJAW:{pal:{A:"#3ecf4a",B:"#1f8f3a",C:"#e85d8a",D:"#a8f25e",E:"#5b3a1d"},rows:["..KKKKK.............",".KAAAAAKK...........",".KADAWKAAAKK........",".KAAAAAAAAAKK.......","..KAAAAAAAAAAKK.....","..KCWCWCWCWCWAK.....","...KCCCCCCCCCCAK....","...KWCWCWCWCWCAK....","..KAAAAAAAAAAAK.....",".KAAAAAAAAAAAK......","..KAAAAAAAAAK.......","...KKAAAAAKK........",".....KKEEKK.........","..KK..KEEK..KK......",".KBBK.KEEK.KBBK.....",".KBBBKKEEKKBBBK.....","..KBBKKEEKKBBK......","...KK.KEEK.KK.......","....KKEEEEKK........","...KKEEEEEEKK......."]},
+TANGLE:{pal:{A:"#5b6df0",B:"#3a47b8",C:"#222d80",D:"#9fd1ff",E:"#ff9f1c"},rows:["....................","....................","......KKKKKK........","....KKAAAAAAKK......","...KAAAAAAAAAAK.....","..KAAAAAAAAAAAAK....","..KAADAAAAAADAAK....",".KAAAAAAAAAAAAAAK...",".KAKKWKAAAAKKWKAK...",".KAKWKKAAAAKWKKAK...",".KAAAAAAAAAAAAAAK...",".KAAAAAKCCKAAAAAK...",".KAAAAAAAAAAAAAAK...","..KAAKKAAKKAAKKAAK..",".KAAK.KAAK.KAAK.KAAK",".KADK.KADK.KADK.KADK",".KAAK.KAAK.KAAK.KAAK",".KADK.KADK.KADK.KADK",".KAAK.KAAK.KAAK.KAAK","..KK...KK...KK...KK."]},
+PRISM:{pal:{A:"#9fe8ff",B:"#5aa8d6",C:"#2d6da8",D:"#ffffff",E:"#e07be0"},rows:[".........KK.........","........KDAK........",".......KDDAAK.......","......KDDAAAAK......",".....KDAAAAAABK.....","....KDAAAAAAAABK....","...KDAAAAAAAAAABK...","..KDAAKWKAAKWKAABK..","..KAAAKEKAAKEKAABK..","..KAAAAAAAAAAAAABK..","..KAAAAKCCCKAAAABK..","...KAAAAAAAAAAABK...","....KBAAAAAAAABK....",".....KBAAAAAABK.....","......KBAAAABK......",".......KBAABK.......","..KK....KBBK....KK..",".KDDK....KK....KDDK.","..KK............KK..","...................."]},
+EMBERWING:{pal:{A:"#ff8a3d",B:"#e8392b",C:"#b54414",D:"#ffd21f",E:"#fff1b8"},rows:["........KAAK........",".......KAAAAK.......",".......KWAAWK.......","....K..KKDDKK..K....","...KBK.KAAAAK.KBK...","..KBBKKKAAAAKKKBBK..",".KBDBAAAAAAAAAABDBK.",".KDBBAAAWAAWAAABBDK.",".KBBAAAAAAAAAAAABBK.","..KKBBAAAAAAAABBKK..","....KKBAAAAAABKK....","......KAAAAAAK......",".......KAAAAK.......",".......KBDDBK.......","......KBDKKDBK......",".....KBDK..KDBK.....","....KBBK....KBBK....","....KDK......KDK....",".....K........K.....","...................."]},
+NOCTURN:{pal:{A:"#7fe3d4",B:"#2f7e8c",C:"#5d2bb8",D:"#ffe14d",E:"#311f5e"},rows:["....K..........K....",".....KK......KK.....","......KK....KK......","...KKAAKKCCKKAAKK...","..KAADAAKCCKAADAAK..",".KAADKDAKCCKADKDAAK.",".KAAAAAAKCCKAAAAAAK.",".KBAAAAAKWWKAAAAABK.","..KBAAAKWKKWKAAABK..","...KAAAACCCCAAAAK...","....KAAACCCCAAAK....","....KKAACCCCAAKK....","....KAAKKCCKKAAK....","...KAAAKKCCKKAAAK...","...KAAK.KCCK.KAAK...","....KK..KCCK..KK....","..........KCCK......","........KBCCBK......","........KK..KK......","...................."]},
+MEDUSO:{pal:{A:"#5ad0ff",B:"#2e9cff",C:"#1a6fd1",D:"#cdf3ff",E:"#ff6fae"},rows:[".......KKKKKK.......",".....KKDDDDDDKK.....","...KDDDAAAAADDDK....","..KDDAAAAAAAAADDK...",".KDAAAAAAAAAAAAADK..",".KAAAAAAAAAAAAAAAAK.",".KAAWWAAAAAAAAWWAAK.",".KAAWKAAAAAAAAKWAAK.",".KAAAAAAEEEEAAAAAAK.",".KBAAAAAAAAAAAAAABK.",".KBKBKBKBKBKBKBKBK..","..KAK.K.K..K.K.KAK..","..KAK.KEK..KEK.KAK..","...KAK.KAK..KAK.K...","...KEK.KAK..KAK.K...","..KAK..KEK..KEK.K...","...KAK...KAK..KAK...","....KK...KAK...KK...","............KK......","...................."]},
+SCARAB:{pal:{A:"#8a9aa3",B:"#5d6770",C:"#3ecf4a",D:"#c8d2dc",E:"#39456b"},rows:[".........KK.........","........KDDK........",".......KKDDKK.......","......KKAAAAKK......","....KKBAAAAAABKK....","...KBAAADDDDAAABK...",".KBAADDAAAACDDAABK..",".KAADAAAAAAAAAADAAK.",".KAAWKAAAAAAAAKWAAK.",".KAAAAAAAAAAAAAAAAK.",".KABAAAACCCCAAAABAK.",".KBAAAAACCCCAAAAABK.",".KBAAAAAACCAAAAAABK.",".KKBBAAAAAAAAAABBKK.","..KKKBBBBBBBBBBKKK..","..K.KKAAAAAAAAKK.K..","..K.K.KAAAAAAK.K.K..","...K..KBK..KBK..K...","........KK....KK....","...................."]},
+};
+const EFFECTS = {
+STAR:{pal:{K:"#1b1430",D:"#ffd21f",W:"#ffffff"},rows:[".....K.....",".....D.....","....KDK....","....KDK....","K..KDDDK..K","DDDDDWDDDDD","K..KDDDK..K","....KDK....","....KDK....",".....D.....",".....K....."]},
+SPARK:{pal:{K:"#1b1430",O:"#ff9f1c",W:"#fff6c2"},rows:["K....K....K",".K...O...K.","..K..O..K..","...K.O.K...","....KOK....","KOOOOWOOOOK","....KOK....","...K.O.K...","..K..O..K..",".K...O...K.","K....K....K"]},
+SWEAT:{pal:{K:"#1b1430",A:"#5ad0ff",D:"#cdf3ff"},rows:["...K...","...A...","..KAK..","..AAA..",".KAAAK.",".AADAK.",".KAAAK.","..KKK..","......."]},
+};
+const BALL = {pal:{O:"#ff9f1c",P:"#ffd21f",K:"#1b1430"},rows:["..KKKKK..",".KOOKOOK.","KOPOKOOOK","KOOOKOOOK","KOKKKKKOK","KOOOKOOOK","KOOOKOOOK",".KOOKOOK.","..KKKKK.."]};
+
+"use strict";
+/* ================================================================
+   BEAST JAM v3 (M1) — DATA & CONFIG
+   All gameplay tuning lives in CONFIG. Everything else is content.
+================================================================ */
+
+const CONFIG = {
+  possessions: 8,
+  matchup: {super:1.35, even:1.0, weak:0.72, offMoveStrength:0.35}, // non-special moves feel 35% of matchup
+  zone: {dunkBase:26, threeBase:15, specBase:21, deepBase:9, sureFloor:16, min:7, max:46,
+         fireMult:[1, 1.5, 1.8], oopBase:24, putbackBase:30, andOneBase:22,
+         ratingPivot:75, driftAmp:7, driftHz:0.45},
+  pips: {max:3, specCost:1, phaseCost:2, bossCost:2, oopCostEach:1, refillOnStop:1},
+  fire: {onAt:3, infernoAt:5, oopStreakBonus:2},
+  cpuHeat: {at:3, bonus:0.08},
+  defense: {
+    tellMs:900, feintMs:420, feintGapMs:160,
+    contestSweepMs:950, contestBase:20,
+    laneRightMult:1.6, laneWrongMult:0.55,
+    stopCorrectHit:1.0, stopCorrectMiss:0.45, stopCorrectMissDefDiv:400,
+    stopWrongCore:1.0, stopWrongHit:0.25, stopWrongMiss:0.08,
+    cpuSpecialCap:3
+  },
+  rebound: {ms:1400, tapsToWin:9, cpuRateBase:3.6, cpuRatePerArena:0.75},
+  boss: {unblockableWeight:2.2},
+  anim: {ballFlightMs:600, dunkDashMs:340, seqPause:140}
+};
+
+const TYPES = ["FIRE","GRASS","ROCK","VOLT","WATER","GHOST"];
+const TYPECOLOR = {FIRE:"#ff7a2f",GRASS:"#3ecf4a",ROCK:"#9aa3ad",VOLT:"#ffd21f",WATER:"#2e9cff",GHOST:"#a85cff"};
+function matchup(att, def){
+  const i = TYPES.indexOf(att), j = TYPES.indexOf(def);
+  if((i+1)%6===j) return CONFIG.matchup.super;
+  if((j+1)%6===i) return CONFIG.matchup.weak;
+  return CONFIG.matchup.even;
+}
+function effWord(m){ return m>1 ? "▲ SUPER" : m<1 ? "▼ WEAK" : "— EVEN"; }
+
+/* Archetypes: rule-changing special identities.
+   pts: base points · cost: pip cost · tag: button label · desc: button hint */
+const ARCH = {
+  ANDONE:{tag:"AND-ONE", pts:2, cost:1, desc:"MAKE IT ▸ BONUS TAP FOR +1"},
+  DEEP:  {tag:"DEEP 4PT", pts:4, cost:1, desc:"FROM THE LOGO. TINY WINDOW."},
+  SURE:  {tag:"SURE",    pts:2, cost:1, desc:"IGNORES BAD MATCHUPS. NEVER TINY."},
+  RISE:  {tag:"RISE",    pts:2, cost:1, desc:"+1 WHILE INFERNO. BIG WHEN HOT."},
+  PHASE: {tag:"PHASE",   pts:2, cost:2, desc:"GHOSTS THE DEFENDER. COSTS 2 PIPS."},
+  BOSS:  {tag:"UNBLOCKABLE", pts:2, cost:2, desc:"HUGE WINDOW. COSTS 2 PIPS."}
+};
+
+/* Stat budget: DNK+3PT+DEF = 205±10 (legendary 268). Checked by self-test. */
+const CRITTERS = {
+  SCORCH:   {name:"SCORCH",   type:"FIRE",  dunk:90, three:55, def:60, arch:"ANDONE", special:"FLAME SLAM",        blurb:"Rim-rattling fire imp."},
+  RIPTIDE:  {name:"RIPTIDE",  type:"WATER", dunk:55, three:92, def:60, arch:"DEEP",   special:"TSUNAMI LOGO BOMB", blurb:"Cold-blooded sniper."},
+  BRAMBLE:  {name:"BRAMBLE",  type:"GRASS", dunk:62, three:70, def:82, arch:"SURE",   special:"THORN FADEAWAY",    blurb:"Lockdown garden gremlin."},
+  VOLTAGE:  {name:"VOLTAGE",  type:"VOLT",  dunk:70, three:82, def:55, arch:"BOSS",   special:"STATIC SURGE",      blurb:"A thunderhead with a grudge."},
+  BOULDER:  {name:"BOULDER",  type:"ROCK",  dunk:88, three:38, def:86, arch:"SURE",   special:"AVALANCHE JAM",     blurb:"A wall with elbows."},
+  SPECTRA:  {name:"SPECTRA",  type:"GHOST", dunk:72, three:72, def:70, arch:"PHASE",  special:"PHANTOM FLOATER",   blurb:"You can't guard what isn't there."},
+  MAGMITE:  {name:"MAGMITE",  type:"FIRE",  dunk:82, three:42, def:90, arch:"SURE",   special:"MAGMA HOOK SHOT",   blurb:"Slow. Patient. Molten."},
+  SNAPJAW:  {name:"SNAPJAW",  type:"GRASS", dunk:93, three:38, def:66, arch:"ANDONE", special:"CHOMP-N-SLAM",      blurb:"Thinks the rim is food."},
+  TANGLE:   {name:"TANGLE",   type:"WATER", dunk:64, three:58, def:93, arch:"SURE",   special:"EIGHT-ARM HOOK",    blurb:"Steals balls and hearts."},
+  PRISM:    {name:"PRISM",    type:"ROCK",  dunk:46, three:91, def:68, arch:"DEEP",   special:"REFRACTION RAINBOW",blurb:"Glass cannon. Literally."},
+  EMBERWING:{name:"EMBERWING",type:"FIRE",  dunk:86, three:54, def:68, arch:"RISE",   special:"SUPERNOVA SLAM",    blurb:"Reborn every fourth quarter."},
+  NOCTURN:  {name:"NOCTURN",  type:"GHOST", dunk:58, three:84, def:66, arch:"PHASE",  special:"LUNAR DRIFT",       blurb:"Guided by the moon and spite."},
+  MEDUSO:   {name:"MEDUSO",   type:"WATER", dunk:66, three:72, def:70, arch:"PHASE",  special:"JELLY FLOAT",       blurb:"96% water. 4% buckets."},
+  SCARAB:   {name:"SCARAB",   type:"ROCK",  dunk:84, three:44, def:84, arch:"RISE",   special:"HORN HAMMER",       blurb:"Rolls the rock uphill. Dunks it."},
+  GOLDFANG: {name:"GOLDFANG", type:"VOLT",  dunk:92, three:88, def:88, arch:"BOSS",   special:"24-KARAT TOMAHAWK", blurb:"The undisputed king."}
+};
+
+/* 6-arena campaign. speed = meter sweep ms. drift/feint arrive late-game. */
+const LADDER = [
+  {district:"THE BACKLOT",      team:"BACKLOT BRAWLERS",   duo:["SNAPJAW","MAGMITE"],   speed:1550, cpuMake:0.40, feint:0,    drift:false, blurb:"Alley legends. They practice on a milk crate."},
+  {district:"VOLT CITY",        team:"VOLT CITY BREAKERS", duo:["VOLTAGE","SCARAB"],    speed:1380, cpuMake:0.46, feint:0,    drift:false, blurb:"Garage-league bruisers with a power-plant gym."},
+  {district:"DEEP HARBOR",      team:"HARBOR DREDGERS",    duo:["TANGLE","MEDUSO"],     speed:1220, cpuMake:0.52, feint:0,    drift:false, blurb:"Surfaced from the bay with handles and a grudge."},
+  {district:"SPROUT ROW",       team:"SPROUT ROW CREEPERS",duo:["BRAMBLE","BOULDER"],   speed:1080, cpuMake:0.58, feint:0,    drift:true,  blurb:"The court is alive. So is their zone defense."},
+  {district:"SHADOW DISTRICT",  team:"MIDNIGHT PHANTOMS",  duo:["SPECTRA","NOCTURN"],   speed:950,  cpuMake:0.63, feint:0.35, drift:true,  blurb:"Home games at midnight. Nobody knows the address."},
+  {district:"NEON PALACE",      team:"NEON PALACE KINGS",  duo:["GOLDFANG","PRISM"],    speed:850,  cpuMake:0.68, feint:0.5,  drift:true,  blurb:"Undefeated for 9 seasons. GOLDFANG ate the trophy. Twice."}
+];
+const STARTERS = ["SCORCH","RIPTIDE","BRAMBLE"];
+
+/* Announcer pools */
+const SHOUTS = {
+  dunkMake:["SLAMMED IT!","RIM CITY!","THROWN DOWN!"],
+  dunkPerfect:["KABOOM!","EARTHQUAKE!"],
+  threeMake:["FROM DOWNTOWN!","RAINING!","BANG!"],
+  threePerfect:["PURE NYLON!","SPLASH!"],
+  deepMake:["FROM THE LOGO?!","4-POINT PLAY!"],
+  specMake:["SIGNATURE MOVE!","BUCKETS!"],
+  superEff:["SUPER EFFECTIVE!"],
+  andOneBonus:["AND ONE!"],
+  phaseMake:["GHOSTED 'EM!","WHAT DEFENSE?"],
+  miss:["BRICK!","CLANG!","OFF THE IRON!"],
+  airball:["AIRBALL!","NOT CLOSE!"],
+  stuffed:["SWATTED!","DENIED!","GET OUT!"],
+  steal:["PICKED OFF!","STRIPPED!"],
+  putback:["PUT-BACK!","SECOND CHANCE!"],
+  board:["GLASS CLEANED!"],
+  cpuMake:["CPU JAM!","CPU SPLASH!"],
+  readIt:["READ IT!!","SAW IT COMING!"]
+};
+const pick1 = arr => arr[Math.floor(Math.random()*arr.length)];
+
+/* ---------------- SELF-TESTS (data integrity) ---------------- */
+function runSelfTests(){
+  const errs=[];
+  for(const [k,c] of Object.entries(CRITTERS)){
+    if(!SPRITES[k]) errs.push("no sprite: "+k);
+    if(!ARCH[c.arch]) errs.push("bad arch: "+k);
+    const sum=c.dunk+c.three+c.def;
+    const legend = k==="GOLDFANG";
+    if(!legend && (sum<195||sum>215)) errs.push(`stat budget ${k}=${sum}`);
+    if(legend && (sum<260||sum>272)) errs.push(`legend budget ${k}=${sum}`);
+  }
+  for(const L of LADDER) for(const d of L.duo) if(!CRITTERS[d]) errs.push("bad duo "+L.team+": "+d);
+  for(const k of STARTERS) if(!CRITTERS[k]) errs.push("bad starter "+k);
+  for(const [k,v] of Object.entries(SPRITES)) if(v.rows.some(r=>r.length!==20)||v.rows.length!==20) errs.push("sprite dims "+k);
+  if(errs.length){ console.error("BEAST JAM SELF-TEST FAIL:", errs); }
+  else console.log("BEAST JAM self-test: all data OK ("+Object.keys(CRITTERS).length+" critters, "+LADDER.length+" arenas)");
+  return errs;
+}
+
+/* ================================================================
+   RENDER · AUDIO · FX · SEQUENCER
+================================================================ */
+const $ = id => document.getElementById(id);
+const REDUCED = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = ms => new Promise(r=>setTimeout(r, REDUCED?0:ms));
+
+/* ---------- sprite rendering ---------- */
+function drawGrid(canvas, sp){
+  if(!canvas||!sp) return;
+  const rows=sp.rows, h=rows.length, w=rows[0].length;
+  canvas.width=w; canvas.height=h;
+  const ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,w,h);
+  const map=Object.assign({K:"#1b1430", W:"#ffffff"}, sp.pal);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const ch=rows[y][x]; if(ch==="."||!map[ch]) continue;
+    ctx.fillStyle=map[ch]; ctx.fillRect(x,y,1,1);
+  }
+}
+const drawSprite = (canvas,key)=>drawGrid(canvas, SPRITES[key]);
+const drawBall = canvas=>drawGrid(canvas, BALL);
+
+/* ---------- audio ---------- */
+let AC=null, MUTED=false;
+function audio(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return AC; }
+function beep(freq, dur, when=0, type="square", vol=0.12){
+  if(MUTED) return; const ctx=audio(); if(!ctx) return;
+  const t=ctx.currentTime+when;
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+0.02);
+}
+const SFX = {
+  tap(){ beep(520,.06); },
+  make(){ beep(523,.09); beep(659,.09,.08); beep(784,.14,.16); },
+  perfect(){ beep(659,.07); beep(784,.07,.06); beep(988,.07,.12); beep(1319,.2,.18); },
+  four(){ [523,659,784,1047,1319,1568].forEach((f,i)=>beep(f,.09,i*.06)); },
+  miss(){ beep(220,.12,0,"sawtooth"); beep(160,.22,.1,"sawtooth"); },
+  airball(){ beep(300,.3,0,"triangle",.08); beep(180,.35,.18,"triangle",.08); },
+  stuff(){ beep(140,.16,0,"square",.2); beep(90,.22,.08,"square",.2); },
+  steal(){ beep(880,.06); beep(440,.12,.06); },
+  fire(){ [659,784,988,1319,1568].forEach((f,i)=>beep(f,.08,i*.07)); },
+  inferno(){ [523,659,784,1047,784,1047,1319,1568,2093].forEach((f,i)=>beep(f,.07,i*.055,"square",.14)); },
+  tick(){ beep(700,.03,0,"square",.07); },
+  oop(){ beep(392,.1); beep(523,.1,.09); beep(784,.18,.18); },
+  tell(){ beep(180,.14,0,"triangle",.1); },
+  buzzer(){ beep(110,.7,0,"sawtooth",.18); }
+};
+
+/* ---------- FX layer ---------- */
+const FX = {
+  layer:null, court:null,
+  init(){ this.layer=$("fxLayer"); this.court=$("court"); },
+  rect(){ return this.court.getBoundingClientRect(); },
+  spawn(kind, x, y, {size=44, dur=520, dx=0, dy=-18, rot=0, delay=0}={}){
+    if(REDUCED) return;
+    const sp=EFFECTS[kind]; if(!sp||!this.layer) return;
+    const c=document.createElement("canvas");
+    c.className="fxs"; drawGrid(c, sp);
+    c.style.width=c.style.height=size+"px";
+    c.style.left=(x-size/2)+"px"; c.style.top=(y-size/2)+"px";
+    this.layer.appendChild(c);
+    const a=c.animate([
+      {transform:`translate(0,0) scale(.4) rotate(0deg)`, opacity:0},
+      {transform:`translate(${dx*0.4}px,${dy*0.4}px) scale(1.1) rotate(${rot*0.5}deg)`, opacity:1, offset:.3},
+      {transform:`translate(${dx}px,${dy}px) scale(1) rotate(${rot}deg)`, opacity:0}
+    ], {duration:dur, delay, easing:"ease-out"});
+    a.onfinish=()=>c.remove();
+  },
+  burst(kind, x, y, n=5, spread=46){
+    for(let i=0;i<n;i++){
+      const ang=(Math.PI*2*i)/n + Math.random()*.6;
+      this.spawn(kind, x, y, {size:26+Math.random()*22, dur:460+Math.random()*220,
+        dx:Math.cos(ang)*spread, dy:Math.sin(ang)*spread-10, rot:(Math.random()-.5)*180, delay:i*20});
+    }
+  },
+  pop(text, x, y, color="#ffd21f", big=false){
+    if(!this.layer) return;
+    const el=document.createElement("div");
+    el.className="pop"; el.textContent=text;
+    el.style.color=color; if(big) el.style.fontSize="20px";
+    el.style.left=x+"px"; el.style.top=y+"px"; el.style.transform="translate(-50%,0)";
+    this.layer.appendChild(el);
+    const a=el.animate([
+      {transform:"translate(-50%,0) scale(.5)", opacity:0},
+      {transform:"translate(-50%,-14px) scale(1.15)", opacity:1, offset:.25},
+      {transform:"translate(-50%,-46px) scale(1)", opacity:0}
+    ], {duration:REDUCED?1:950, easing:"ease-out"});
+    a.onfinish=()=>el.remove();
+  },
+  shake(big){ if(REDUCED) return; const c=this.court, cl=big?"shk-lg":"shk-sm";
+    c.classList.remove("shk-sm","shk-lg"); void c.offsetWidth; c.classList.add(cl);
+    setTimeout(()=>c.classList.remove(cl), big?450:280); },
+  flash(){ if(REDUCED) return; const f=$("flashEl");
+    f.animate([{opacity:0},{opacity:.85, offset:.15},{opacity:0}], {duration:320}); }
+};
+
+/* ---------- announcer ---------- */
+function announce(txt, ms=950){
+  const a=$("announce"), t=$("announceTxt");
+  t.textContent=txt;
+  a.classList.remove("show"); void a.offsetWidth;
+  a.classList.add("show");
+  clearTimeout(announce._t);
+  announce._t=setTimeout(()=>a.classList.remove("show"), ms);
+}
+
+/* ---------- sprite acting (poses via WAAPI; bob suspended while acting) ----------
+   cSprite carries scaleX(-1), which visually inverts translateX.
+   vx(el,dx) converts a desired VISUAL screen-space dx into the correct translateX. */
+const FLIP = el => el.id==="cSprite" ? "scaleX(-1) " : "";
+const vx = (el,dx) => el.id==="cSprite" ? -dx : dx;
+async function act(el, frames, opts){
+  if(REDUCED) return;
+  el.classList.add("acting");
+  try{
+    const a=el.animate(frames, Object.assign({easing:"ease-out"}, opts));
+    await a.finished.catch(()=>{});
+  } finally { el.classList.remove("acting"); }
+}
+const POSE = {
+  rise:(el)=>act(el,[
+    {transform:`${FLIP(el)}translate(0,0)`},
+    {transform:`${FLIP(el)}translate(0,-34px) scale(1.08)`, offset:.45},
+    {transform:`${FLIP(el)}translate(0,-30px) scale(1.06)`, offset:.75},
+    {transform:`${FLIP(el)}translate(0,0)`}
+  ],{duration:620}),
+  hop:(el)=>act(el,[
+    {transform:`${FLIP(el)}translate(0,0)`},
+    {transform:`${FLIP(el)}translate(0,-16px)`},
+    {transform:`${FLIP(el)}translate(0,0)`}
+  ],{duration:260}),
+  deject:(el)=>act(el,[
+    {transform:`${FLIP(el)}translate(0,0)`, filter:"none"},
+    {transform:`${FLIP(el)}translate(0,6px) rotate(${el.id==="cSprite"?3:-3}deg)`, filter:"saturate(.4) brightness(.8)", offset:.3},
+    {transform:`${FLIP(el)}translate(0,6px) rotate(${el.id==="cSprite"?3:-3}deg)`, filter:"saturate(.4) brightness(.8)", offset:.8},
+    {transform:`${FLIP(el)}translate(0,0)`, filter:"none"}
+  ],{duration:900}),
+  blockJump:(el)=>{ // defender leaps toward court center
+    const d = el.id==="cSprite" ? -34 : 34;
+    return act(el,[
+      {transform:`${FLIP(el)}translate(0,0)`},
+      {transform:`${FLIP(el)}translate(${vx(el,d)}px,-42px) rotate(${el.id==="cSprite"?-8:8}deg)`, offset:.4},
+      {transform:`${FLIP(el)}translate(0,0)`}
+    ],{duration:560});
+  },
+  dashThrough:(el,visDist)=>act(el,[ // visDist = visual screen-space px
+    {transform:`${FLIP(el)}translate(0,0)`, opacity:1},
+    {transform:`${FLIP(el)}translate(${vx(el,visDist*.5)}px,-4px)`, opacity:.45, offset:.5},
+    {transform:`${FLIP(el)}translate(${vx(el,visDist)}px,0)`, opacity:.45, offset:.7},
+    {transform:`${FLIP(el)}translate(0,0)`, opacity:1}
+  ],{duration:700}),
+  celebrate:(el)=>act(el,[
+    {transform:`${FLIP(el)}translate(0,0)`},
+    {transform:`${FLIP(el)}translate(0,-12px) rotate(-4deg)`, offset:.25},
+    {transform:`${FLIP(el)}translate(0,0) rotate(0)`, offset:.5},
+    {transform:`${FLIP(el)}translate(0,-12px) rotate(4deg)`, offset:.75},
+    {transform:`${FLIP(el)}translate(0,0)`}
+  ],{duration:560})
+};
+
+/* ---------- ball flight primitives ---------- */
+const Ball = {
+  el:null,
+  init(){ this.el=$("ballSprite"); drawBall(this.el); },
+  show(){ this.el.style.display="block"; },
+  hide(){ this.el.style.display="none"; },
+  async path(keyframes, dur, easing="linear"){
+    if(REDUCED) return;
+    this.show();
+    const a=this.el.animate(keyframes, {duration:dur, easing, fill:"forwards"});
+    await a.finished.catch(()=>{});
+  },
+  T(x,y,r=0){ return {transform:`translate(${x}px,${y}px) rotate(${r}deg)`}; }
+};
+/* Geometry helpers — player shoots left→right, cpu right→left */
+function G(playerSide){
+  const r=FX.rect();
+  return {
+    r,
+    shooterX: playerSide ? r.width*0.24 : r.width*0.70,
+    rimX:     playerSide ? r.width-36   : 14,
+    floorY: r.height*0.80, handY:r.height*0.52, rimY:r.height*0.40, peakY:r.height*0.05
+  };
+}
+
+/* ---------- outcome sequences (the animation matrix) ---------- */
+const SEQ = {
+  async dunkMake(playerSide, perfect){
+    const g=G(playerSide), me= playerSide?$("pSprite"):$("cSprite");
+    const dash = (g.rimX-g.shooterX)*0.72; // signed visual distance toward rim
+    const dashP = act(me,[
+      {transform:`${FLIP(me)}translate(0,0)`},
+      {transform:`${FLIP(me)}translate(${vx(me,dash*0.7)}px,-4px)`, offset:.4},
+      {transform:`${FLIP(me)}translate(${vx(me,dash)}px,-44px) scale(1.1)`, offset:.62},
+      {transform:`${FLIP(me)}translate(${vx(me,dash)}px,-10px)`, offset:.8},
+      {transform:`${FLIP(me)}translate(0,0)`}
+    ],{duration:860});
+    await Ball.path([Ball.T(g.shooterX,g.handY,0), Ball.T((g.shooterX+g.rimX)/2, g.handY-30, 180), Ball.T(g.rimX,g.rimY,360)], CONFIG.anim.dunkDashMs+180, "ease-in");
+    FX.burst("SPARK", g.rimX, g.rimY, perfect?7:5, perfect?60:44);
+    FX.shake(perfect);
+    if(perfect) FX.flash();
+    await Ball.path([Ball.T(g.rimX,g.rimY,360), Ball.T(g.rimX,g.floorY,420)], 200, "ease-in");
+    Ball.hide();
+    await dashP;
+  },
+  async threeMake(playerSide, perfect, four){
+    const g=G(playerSide), me= playerSide?$("pSprite"):$("cSprite");
+    const hop=POSE.rise(me);
+    const sx = four ? (playerSide? g.r.width*0.12 : g.r.width*0.84) : g.shooterX;
+    await Ball.path([Ball.T(sx,g.handY-20,0), Ball.T((sx+g.rimX)/2, g.peakY, 270), Ball.T(g.rimX,g.rimY,540)], CONFIG.anim.ballFlightMs+(four?160:0));
+    if(four){ FX.flash(); FX.shake(true); }
+    FX.burst("STAR", g.rimX, g.rimY, perfect||four?6:4, 40);
+    await Ball.path([Ball.T(g.rimX,g.rimY,540), Ball.T(g.rimX,g.floorY,620)], 180, "ease-in");
+    Ball.hide(); await hop;
+  },
+  async phaseMake(playerSide){
+    const g=G(playerSide), me= playerSide?$("pSprite"):$("cSprite"), them= playerSide?$("cSprite"):$("pSprite");
+    them.classList.add("ghosted");
+    await POSE.dashThrough(me, (g.rimX-g.shooterX)*0.7);
+    them.classList.remove("ghosted");
+    FX.burst("STAR", g.rimX, g.rimY, 4, 34);
+    await Ball.path([Ball.T(g.rimX,g.rimY-10,0), Ball.T(g.rimX,g.floorY,360)], 240, "ease-in");
+    Ball.hide();
+  },
+  async brick(playerSide){
+    const g=G(playerSide), me= playerSide?$("pSprite"):$("cSprite");
+    const back = playerSide? -50 : 50;
+    const hop=POSE.rise(me);
+    await Ball.path([Ball.T(g.shooterX,g.handY-20,0), Ball.T((g.shooterX+g.rimX)/2, g.peakY+14, 270), Ball.T(g.rimX,g.rimY,540)], CONFIG.anim.ballFlightMs);
+    SFX.miss(); FX.shake(false);
+    await Ball.path([Ball.T(g.rimX,g.rimY,540), Ball.T(g.rimX+back, g.rimY-26, 700), Ball.T(g.rimX+back*1.6, g.floorY, 860)], 460, "ease-in");
+    Ball.hide();
+    FX.spawn("SWEAT", (playerSide? g.r.width*0.28 : g.r.width*0.68), g.handY-30, {size:22, dur:700, dy:16, dx:0});
+    await hop; POSE.deject(me);
+  },
+  async airball(playerSide){
+    const g=G(playerSide), me= playerSide?$("pSprite"):$("cSprite");
+    const hop=POSE.rise(me);
+    const shortX = playerSide ? g.rimX-70 : g.rimX+70;
+    await Ball.path([Ball.T(g.shooterX,g.handY-20,0), Ball.T((g.shooterX+shortX)/2, g.peakY+40, 200), Ball.T(shortX, g.floorY, 420)], CONFIG.anim.ballFlightMs+80, "ease-in");
+    Ball.hide(); SFX.airball();
+    FX.spawn("SWEAT", (playerSide? g.r.width*0.28 : g.r.width*0.68), g.handY-30, {size:24, dur:800, dy:18});
+    await hop; await POSE.deject(me);
+  },
+  async stuffed(playerSide){ // playerSide = who was SHOOTING
+    const g=G(playerSide), shooter= playerSide?$("pSprite"):$("cSprite"), d= playerSide?$("cSprite"):$("pSprite");
+    const hop=POSE.rise(shooter);
+    const meetX=(g.shooterX+g.rimX)/2;
+    const bp=Ball.path([Ball.T(g.shooterX,g.handY-20,0), Ball.T(meetX, g.handY-60, 200)], 260);
+    await wait(90); const dj=POSE.blockJump(d); await bp;
+    SFX.stuff(); FX.burst("SPARK", meetX, g.handY-60, 5, 40); FX.shake(true);
+    await Ball.path([Ball.T(meetX,g.handY-60,200), Ball.T(playerSide? 30 : g.r.width-30, g.floorY, 20)], 380, "ease-in");
+    Ball.hide(); await dj; await hop; POSE.deject(shooter);
+  },
+  async steal(playerSide){ // playerSide = who was on OFFENSE (got robbed)
+    const g=G(playerSide), thief= playerSide?$("cSprite"):$("pSprite");
+    await POSE.dashThrough(thief, playerSide? -46 : 46);
+    SFX.steal();
+    FX.burst("STAR", g.shooterX+ (playerSide?30:-30), g.handY, 3, 26);
+  },
+  async putbackMake(){
+    const g=G(true);
+    await Ball.path([Ball.T(g.rimX-30,g.rimY+30,0), Ball.T(g.rimX,g.rimY-8,120), Ball.T(g.rimX,g.floorY,240)], 420, "ease-in");
+    Ball.hide();
+    FX.burst("SPARK", g.rimX, g.rimY, 4, 36); FX.shake(false);
+  }
+};
+
+/* ================================================================
+   ENGINE — explicit state machine + game flow
+================================================================ */
+const S = {
+  roster:[...STARTERS], squad:[], activeIdx:0, ladderIdx:0, freePlay:false, allUnlocked:false,
+  you:0, cpu:0, round:1,
+  streak:0, fireTier:0,          // 0 none · 1 ON FIRE · 2 INFERNO
+  cpuActive:0, cpuStreak:0, cpuHeated:false, cpuSpecialsUsed:0,
+  pips:[3,3], aces:[true,true],  // per squad slot
+  phase:"TITLE"
+};
+function go(phase){ S.phase=phase; (FSM[phase]||(()=>{}))(); }
+
+/* ---------- generic UI helpers ---------- */
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); $(id).classList.add("active"); }
+function hideAllActions(){
+  $("moveButtons").style.display="none";
+  $("swapRow").style.display="none";
+  $("meterWrap").classList.remove("show");
+  $("rebWrap").classList.remove("show");
+  $("nextBtn").style.display="none";
+}
+const me=()=>CRITTERS[S.squad[S.activeIdx]];
+const mate=()=>CRITTERS[S.squad[1-S.activeIdx]];
+const meKey=()=>S.squad[S.activeIdx];
+const cpuDuo=()=>LADDER[S.ladderIdx].duo;
+const cpuCrit=()=>CRITTERS[cpuDuo()[S.cpuActive]];
+const L=()=>LADDER[S.ladderIdx];
+
+function statBar(label,val){ return `<div class="statrow"><span>${label}</span><div class="bar"><i style="width:${val}%"></i></div></div>`; }
+function critterCard(key){
+  const c=CRITTERS[key], a=ARCH[c.arch];
+  const el=document.createElement("div");
+  el.className="card"; el.dataset.key=key;
+  el.innerHTML=`<canvas></canvas><div class="nm">${c.name}</div>
+    <span class="typechip" style="background:${TYPECOLOR[c.type]}">${c.type}</span>
+    ${statBar("DNK",c.dunk)}${statBar("3PT",c.three)}${statBar("DEF",c.def)}
+    <div class="spec">★ ${c.special}<br><span style="color:#9b90d8">[${a.tag}] ${c.blurb}</span></div>`;
+  drawSprite(el.querySelector("canvas"), key);
+  return el;
+}
+function refreshHUD(){
+  $("ptsYou").textContent=S.you; $("ptsCpu").textContent=S.cpu;
+  $("possLbl").textContent = S.round<=CONFIG.possessions ? `POSS ${S.round}/${CONFIG.possessions}` : "OVERTIME!";
+  const f=$("fireLbl");
+  f.classList.toggle("on", S.fireTier>0);
+  f.classList.toggle("inf", S.fireTier===2);
+  f.textContent = S.fireTier===2 ? "☄ INFERNO ☄" : "🔥 ON FIRE 🔥";
+  $("heatLbl").classList.toggle("on", S.cpuHeated);
+}
+function renderCourt(){
+  drawSprite($("pSprite"), meKey());
+  drawSprite($("cSprite"), cpuDuo()[S.cpuActive]);
+  const p=$("pSprite");
+  p.classList.toggle("onfire", S.fireTier===1);
+  p.classList.toggle("inferno", S.fireTier===2);
+  $("cSprite").classList.toggle("heated", S.cpuHeated);
+  $("pName").textContent=me().name;
+  $("cName").textContent=cpuCrit().name;
+  renderPips();
+}
+function renderPips(){
+  const row=$("pipsRow"); row.innerHTML="";
+  S.squad.forEach((k,i)=>{
+    const chip=document.createElement("div");
+    chip.className="pipchip"+(i===S.activeIdx?" activechip":"");
+    const pipStr=Array.from({length:CONFIG.pips.max},(_,p)=>`<span class="${p<S.pips[i]?'on':'off'}">▮</span>`).join("");
+    chip.innerHTML=`<span>${CRITTERS[k].name}</span><span class="pips">${pipStr}</span><span class="acestar${S.aces[i]?'':' used'}">★</span>`;
+    row.appendChild(chip);
+  });
+}
+function spendPips(slot,n){ S.pips[slot]=Math.max(0,S.pips[slot]-n); renderPips(); }
+function gainPips(slot,n){ S.pips[slot]=Math.min(CONFIG.pips.max,S.pips[slot]+n); renderPips(); }
+
+/* ---------- shared meter (offense / defense / micro) ---------- */
+const METER={raf:null,pos:0,dir:1,speed:0,zoneL:0,zoneW:0,drift:false,driftBase:0,t0:0,once:false,resolve:null,active:false};
+function runMeter({zoneW, sweepMs, defense=false, drift=false, once=false, label="TAP!"}){
+  return new Promise(res=>{
+    hideAllActions();
+    const wrap=$("meterWrap"); wrap.classList.add("show");
+    $("meter").classList.toggle("defense", defense);
+    $("stopBtn").textContent=label;
+    Object.assign(METER,{zoneW, drift, once, resolve:res, active:true});
+    METER.zoneL = 18+Math.random()*(82-zoneW-18);
+    METER.driftBase = METER.zoneL;
+    const z=$("zone");
+    z.style.left=METER.zoneL+"%"; z.style.width=zoneW+"%";
+    METER.pos = once? 0 : 0; METER.dir=1;
+    METER.speed = 200/sweepMs;
+    METER.t0=performance.now(); let last=METER.t0;
+    cancelAnimationFrame(METER.raf);
+    const step=now=>{
+      if(!METER.active) return;
+      const dt=now-last; last=now;
+      METER.pos+=METER.dir*METER.speed*dt;
+      if(METER.pos>=100){ if(once){ stopMeter(true); return; } METER.pos=100; METER.dir=-1; }
+      if(METER.pos<=0){ METER.pos=0; METER.dir=1; }
+      if(drift){
+        const t=(now-METER.t0)/1000;
+        METER.zoneL=Math.max(6,Math.min(94-METER.zoneW, METER.driftBase+Math.sin(t*Math.PI*2*CONFIG.zone.driftHz)*CONFIG.zone.driftAmp));
+        z.style.left=METER.zoneL+"%";
+      }
+      $("cursor").style.left=`calc(${METER.pos}% - 3px)`;
+      METER.raf=requestAnimationFrame(step);
+    };
+    METER.raf=requestAnimationFrame(step);
+  });
+}
+function stopMeter(auto=false){
+  if(!METER.active) return;
+  METER.active=false;
+  cancelAnimationFrame(METER.raf);
+  const inZone=!auto && METER.pos>=METER.zoneL && METER.pos<=METER.zoneL+METER.zoneW;
+  const coreL=METER.zoneL+METER.zoneW*0.35, coreR=METER.zoneL+METER.zoneW*0.65;
+  const perfect=inZone && METER.pos>=coreL && METER.pos<=coreR;
+  const r=METER.resolve; METER.resolve=null;
+  r && r({hit:inZone, perfect});
+}
+$("stopBtn").addEventListener("click", ()=>stopMeter());
+$("meter").addEventListener("pointerdown", ()=>stopMeter());
+
+/* ================================================================
+   OFFENSE
+================================================================ */
+function zoneFor(moveId){
+  const m=me(), d=cpuCrit(), Z=CONFIG.zone;
+  const mu=matchup(m.type,d.type);
+  let base, rating, muEff;
+  const arch=ARCH[m.arch];
+  if(moveId==="dunk"){ base=Z.dunkBase; rating=m.dunk; muEff=1+(mu-1)*CONFIG.matchup.offMoveStrength; }
+  else if(moveId==="three"){ base=Z.threeBase; rating=m.three; muEff=1+(mu-1)*CONFIG.matchup.offMoveStrength; }
+  else if(moveId==="oop"){ base=Z.oopBase; rating=(m.dunk+mate().dunk)/2; muEff=1+(mu-1)*CONFIG.matchup.offMoveStrength; }
+  else { // special by archetype
+    rating=(m.dunk+m.three)/2;
+    switch(m.arch){
+      case "DEEP": base=Z.deepBase; rating=m.three; muEff=1+(mu-1)*0.15; break;
+      case "SURE": base=Z.specBase; muEff=Math.max(1,mu); break;
+      case "PHASE": base=Z.specBase; muEff=1.15; break;
+      case "BOSS": base=Z.specBase*1.3; muEff=1.1; break;
+      case "RISE": base=Z.specBase; rating=m.dunk; muEff=1+(mu-1)*CONFIG.matchup.offMoveStrength; if(S.fireTier===2) muEff*=1.15; break;
+      default: base=Z.specBase; muEff=mu;
+    }
+  }
+  let w = base*(rating/Z.ratingPivot)*muEff*Z.fireMult[S.fireTier];
+  if(moveId==="special" && m.arch==="SURE") w=Math.max(Z.sureFloor,w);
+  return Math.max(Z.min, Math.min(Z.max, w));
+}
+
+async function playerOffense(){
+  S.cpuActive=Math.random()<0.5?0:1;
+  renderCourt(); hideAllActions();
+  const m=me(), d=cpuCrit(), mu=matchup(m.type,d.type), arch=ARCH[m.arch];
+  $("promptline").innerHTML=`YOUR BALL! ${d.name} (${d.type}) GUARDS ${m.name}.`;
+  const mb=$("moveButtons"); mb.style.display="grid"; mb.innerHTML="";
+  const cost = m.arch==="PHASE"||m.arch==="BOSS" ? CONFIG.pips.phaseCost : CONFIG.pips.specCost;
+  const canSpec = S.pips[S.activeIdx]>=cost;
+  const canOop = S.pips[0]>=CONFIG.pips.oopCostEach && S.pips[1]>=CONFIG.pips.oopCostEach;
+  const defs=[
+    {id:"dunk", cls:"jam", label:"DUNK", sub:`2 PTS · DNK ${m.dunk}`},
+    {id:"three", cls:"cyan", label:"3-POINTER", sub:`3 PTS · 3PT ${m.three}`},
+    {id:"special", cls:"", label:m.special,
+      sub:`${arch.pts} PTS · ${cost}▮ · <span class="${mu>1?'eff-up':mu<1?'eff-down':''}">${effWord(mu)}</span><span class="archtag">${arch.tag}</span>`,
+      dis:!canSpec},
+    {id:"oop", cls:"ghostbtn", label:"ALLEY-OOP", sub:`2 PTS +1 · 1▮ EACH · CHARGES FIRE ×2`, dis:!canOop}
+  ];
+  defs.forEach(mv=>{
+    const b=document.createElement("button");
+    b.className="btn "+mv.cls;
+    b.innerHTML=`${mv.label}<span class="sub">${mv.sub}</span>`;
+    b.disabled=!!mv.dis;
+    b.addEventListener("click",()=>{ SFX.tap(); shoot(mv.id); });
+    mb.appendChild(b);
+  });
+  $("swapRow").style.display="flex";
+  $("swapBtn").innerHTML=`SWAP ▸ ${mate().name} (REFILLS ▮)`;
+  $("swapBtn").onclick=()=>{ SFX.tap(); S.activeIdx=1-S.activeIdx; S.pips[S.activeIdx]=CONFIG.pips.max; renderCourt(); playerOffense(); };
+}
+
+async function shoot(moveId){
+  const m=me(), d=cpuCrit(), mu=matchup(m.type,d.type), arch=ARCH[m.arch];
+  if(moveId==="special"){ spendPips(S.activeIdx, m.arch==="PHASE"||m.arch==="BOSS"?CONFIG.pips.phaseCost:CONFIG.pips.specCost); }
+  if(moveId==="oop"){ spendPips(0,1); spendPips(1,1); }
+  const label = moveId==="dunk"?"DUNK":moveId==="three"?"3-POINTER":moveId==="oop"?"ALLEY-OOP":m.special;
+  $("promptline").textContent=`${m.name} RISES... ${label}! TAP IN THE GREEN!`;
+  const res=await runMeter({zoneW:zoneFor(moveId), sweepMs:L().speed*(S.fireTier?1.12:1), drift:L().drift, label:"TAP TO SHOOT!"});
+  hideAllActions();
+  await resolveShot(moveId,res);
+}
+
+async function resolveShot(moveId,{hit,perfect}){
+  const m=me(), d=cpuCrit(), mu=matchup(m.type,d.type);
+  let line="", pts=0;
+  if(hit){
+    // points
+    if(moveId==="dunk") pts=2;
+    else if(moveId==="three") pts=3;
+    else if(moveId==="oop") pts=3;
+    else pts=ARCH[m.arch].pts;
+    if(perfect) pts+=1;
+    if(S.fireTier===2) pts+=1;
+    if(moveId==="special" && m.arch==="RISE" && S.fireTier===2) pts+=1;
+    // animation by kind
+    if(moveId==="dunk"||moveId==="oop"||(moveId==="special"&&(m.arch==="RISE"||m.arch==="BOSS"||m.arch==="ANDONE"||m.arch==="SURE"))){
+      if(moveId==="oop"){ SFX.oop(); POSE.hop($("pSprite")); }
+      await SEQ.dunkMake(true, perfect || moveId==="oop");
+      perfect?SFX.perfect():SFX.make();
+      announce(moveId==="oop" ? "OOP CITY!" : (moveId==="special"&&mu>1) ? pick1(SHOUTS.superEff) : perfect?pick1(SHOUTS.dunkPerfect):pick1(SHOUTS.dunkMake));
+    } else if(moveId==="special" && m.arch==="PHASE"){
+      await SEQ.phaseMake(true);
+      SFX.make(); announce(pick1(SHOUTS.phaseMake));
+    } else { // three & DEEP
+      const four = moveId==="special" && m.arch==="DEEP";
+      await SEQ.threeMake(true, perfect, four);
+      four?SFX.four():(perfect?SFX.perfect():SFX.make());
+      announce(four?pick1(SHOUTS.deepMake): (moveId==="special"&&mu>1)?pick1(SHOUTS.superEff): perfect?pick1(SHOUTS.threePerfect):pick1(SHOUTS.threeMake));
+    }
+    const g=G(true);
+    FX.pop("+"+pts, g.rimX-20, g.rimY-24, "#7dff8e", pts>=4);
+    // AND-ONE bonus micro-meter
+    if(moveId==="special" && m.arch==="ANDONE"){
+      await wait(500);
+      $("promptline").textContent="AND-ONE! TAP THE BONUS!";
+      const b=await runMeter({zoneW:CONFIG.zone.andOneBase, sweepMs:700, once:true, label:"BONUS TAP!"});
+      hideAllActions();
+      if(b.hit){ pts+=1; SFX.perfect(); announce(pick1(SHOUTS.andOneBonus)); FX.pop("+1", G(true).rimX-20, G(true).rimY-10, "#ffd21f"); }
+      else { SFX.tick(); }
+    }
+    S.you+=pts;
+    S.streak += moveId==="oop" ? CONFIG.fire.oopStreakBonus : 1;
+    const prev=S.fireTier;
+    S.fireTier = S.streak>=CONFIG.fire.infernoAt?2 : S.streak>=CONFIG.fire.onAt?1 : 0;
+    line=`${m.name} SCORES ${pts}!`+(perfect?" PERFECT!":"");
+    if(S.fireTier>prev){
+      await wait(400);
+      if(S.fireTier===2){ announce("☄ INFERNO!! ☄",1200); SFX.inferno(); FX.flash(); }
+      else { announce("🔥 ON FIRE! 🔥",1100); SFX.fire(); }
+    }
+    endPossession(line, true);
+  } else {
+    // miss: airball if wildly off, else brick → rebound chance
+    const off=Math.min(Math.abs(METER.pos-METER.zoneL), Math.abs(METER.pos-(METER.zoneL+METER.zoneW)));
+    S.streak=0; S.fireTier=0;
+    if(off>28){
+      await SEQ.airball(true);
+      announce(pick1(SHOUTS.airball));
+      endPossession(`${m.name} MISSES EVERYTHING. ${d.name} BALL.`, true);
+    } else {
+      await SEQ.brick(true);
+      announce(pick1(SHOUTS.miss));
+      await wait(350);
+      rebound(moveId);
+    }
+  }
+}
+
+/* ---------- rebound scramble ---------- */
+async function rebound(){
+  hideAllActions();
+  $("promptline").textContent="BALL'S LOOSE! MASH FOR THE BOARD!";
+  $("rebWrap").classList.add("show");
+  const need=CONFIG.rebound.tapsToWin;
+  let mine=0;
+  const cpuRate=CONFIG.rebound.cpuRateBase+CONFIG.rebound.cpuRatePerArena*S.ladderIdx;
+  let cpuScore=0;
+  $("rebYou").style.width="0%"; $("rebCpu").style.width="0%";
+  const mash=()=>{ mine++; SFX.tick(); $("rebYou").style.width=Math.min(100,mine/need*100)+"%"; };
+  $("mashBtn").addEventListener("pointerdown", mash);
+  const t0=performance.now();
+  await new Promise(res=>{
+    const iv=setInterval(()=>{
+      const t=(performance.now()-t0)/1000;
+      cpuScore=cpuRate*t*(0.8+Math.random()*0.4);
+      $("rebCpu").style.width=Math.min(100,cpuScore/need*100)+"%";
+      if(t*1000>=CONFIG.rebound.ms){ clearInterval(iv); res(); }
+    },80);
+  });
+  $("mashBtn").removeEventListener("pointerdown", mash);
+  hideAllActions();
+  if(mine>=cpuScore && mine>=3){
+    announce(pick1(SHOUTS.board)); SFX.steal();
+    await wait(400);
+    $("promptline").textContent=`${me().name} SNAGS IT! PUT IT BACK!`;
+    const r=await runMeter({zoneW:CONFIG.zone.putbackBase, sweepMs:820, once:true, label:"PUT-BACK TAP!"});
+    hideAllActions();
+    if(r.hit){
+      await SEQ.putbackMake(); SFX.make();
+      S.you+=2; S.streak+=1;
+      S.fireTier = S.streak>=CONFIG.fire.infernoAt?2 : S.streak>=CONFIG.fire.onAt?1 : 0;
+      announce(pick1(SHOUTS.putback));
+      FX.pop("+2", G(true).rimX-20, G(true).rimY-24, "#7dff8e");
+      endPossession(`${me().name} PUTS IT BACK FOR 2!`, true);
+    } else {
+      await SEQ.brick(true);
+      announce(pick1(SHOUTS.miss));
+      endPossession("PUT-BACK RATTLES OUT. CPU BALL.", true);
+    }
+  } else {
+    POSE.hop($("cSprite"));
+    endPossession(`${cpuCrit().name} RIPS DOWN THE BOARD.`, true);
+  }
+}
+
+/* ================================================================
+   DEFENSE — tell → lane → contest
+================================================================ */
+function cpuPickMove(){
+  const a=cpuCrit();
+  const bossW = a.arch==="BOSS" && S.cpuSpecialsUsed<CONFIG.defense.cpuSpecialCap ? CONFIG.boss.unblockableWeight : 1;
+  const specOk = S.cpuSpecialsUsed<CONFIG.defense.cpuSpecialCap;
+  const w=[{id:"dunk",v:a.dunk},{id:"three",v:a.three},{id:"special",v:specOk?((a.dunk+a.three)/2+10)*bossW:0}];
+  const tot=w.reduce((s,x)=>s+x.v,0);
+  let r=Math.random()*tot;
+  for(const x of w){ if((r-=x.v)<=0) return x.id; }
+  return "dunk";
+}
+const TELL={dunk:{cls:"tell-dunk",txt:"COILS LOW... (DUNK?)"},three:{cls:"tell-three",txt:"STEPS BACK... (3?)"},special:{cls:"tell-spec",txt:"CHARGES UP... (SPECIAL?)"}};
+async function showTell(moveId){
+  const c=$("cSprite");
+  SFX.tell();
+  // feint?
+  if(Math.random()<L().feint){
+    const fakes=["dunk","three","special"].filter(x=>x!==moveId);
+    const fake=pick1(fakes);
+    c.classList.add(TELL[fake].cls);
+    $("promptline").textContent=`${cpuCrit().name} ${TELL[fake].txt}`;
+    await wait(CONFIG.defense.feintMs);
+    c.classList.remove(TELL[fake].cls);
+    $("promptline").textContent="...A FAKE!";
+    await wait(CONFIG.defense.feintGapMs);
+    SFX.tell();
+  }
+  c.classList.add(TELL[moveId].cls);
+  $("promptline").textContent=`${cpuCrit().name} ${TELL[moveId].txt}`;
+  await wait(CONFIG.defense.tellMs);
+}
+function clearTell(){ const c=$("cSprite"); c.classList.remove("tell-dunk","tell-three","tell-spec"); }
+
+async function playerDefense(){
+  S.cpuActive=Math.random()<0.5?0:1;
+  renderCourt(); hideAllActions();
+  const cpuMove=cpuPickMove();
+  if(cpuMove==="special") S.cpuSpecialsUsed++;
+  await showTell(cpuMove);
+  // lane select
+  const mb=$("moveButtons"); mb.style.display="grid"; mb.innerHTML="";
+  $("promptline").innerHTML=`PICK YOUR LANE — THEN TIME THE CONTEST!`;
+  const lanes=[
+    {id:"dunk", cls:"jam", label:"SKY BLOCK", sub:"vs DUNKS"},
+    {id:"three", cls:"cyan", label:"PERIMETER LOCK", sub:"vs 3'S"},
+    {id:"special", cls:"ghostbtn", label:"POCKET SWIPE", sub:"vs SPECIALS"},
+  ];
+  const choice=await new Promise(res=>{
+    lanes.forEach(p=>{
+      const b=document.createElement("button");
+      b.className="btn "+p.cls;
+      b.innerHTML=`${p.label}<span class="sub">${p.sub}</span>`;
+      b.addEventListener("click",()=>{ SFX.tap(); res({kind:"lane",id:p.id}); });
+      mb.appendChild(b);
+    });
+    if(S.aces[S.activeIdx]){
+      const b=document.createElement("button");
+      b.className="btn ace"; b.style.gridColumn="1 / -1";
+      b.innerHTML=`★ PLAY ${me().name}'S ACE<span class="sub">AUTO-STOP · ONCE PER GAME</span>`;
+      b.addEventListener("click",()=>{ SFX.tap(); res({kind:"ace"}); });
+      mb.appendChild(b);
+    }
+    $("swapRow").style.display="flex";
+    $("swapBtn").innerHTML=`SWAP D ▸ ${mate().name}`;
+    $("swapBtn").onclick=()=>{ SFX.tap(); S.activeIdx=1-S.activeIdx; S.pips[S.activeIdx]=CONFIG.pips.max; renderCourt(); };
+  });
+  clearTell();
+  if(choice.kind==="ace"){
+    S.aces[S.activeIdx]=false; renderPips();
+    hideAllActions();
+    await SEQ.steal(false);
+    announce("★ ACE! ★");
+    cpuStopped(`${me().name}'S ACE SHUTS THE POSSESSION DOWN!`);
+    return;
+  }
+  // contest meter
+  const m=me(), a=cpuCrit(), D=CONFIG.defense;
+  const correct=choice.id===cpuMove;
+  const dmu=matchup(m.type,a.type);
+  let w=D.contestBase*(m.def/CONFIG.zone.ratingPivot)*(correct?D.laneRightMult:D.laneWrongMult);
+  if(dmu>1) w*=1.12; if(dmu<1) w*=0.9;
+  w=Math.max(6,Math.min(42,w));
+  $("promptline").textContent=correct?"GOOD READ! TIME THE CONTEST!":"CONTEST IT ANYWAY!";
+  const con=await runMeter({zoneW:w, sweepMs:D.contestSweepMs, defense:true, label:"CONTEST!"});
+  hideAllActions();
+  // resolve stop
+  const boss = cpuMove==="special" && a.arch==="BOSS";
+  let stopped;
+  if(boss){
+    stopped = correct && con.hit; // hard read only
+  } else {
+    let p;
+    if(correct) p = con.hit ? D.stopCorrectHit : D.stopCorrectMiss + m.def/D.stopCorrectMissDefDiv;
+    else p = con.perfect ? D.stopWrongCore : con.hit ? D.stopWrongHit : D.stopWrongMiss;
+    stopped = Math.random()<p;
+  }
+  const moveLabel = cpuMove==="dunk"?"A MONSTER DUNK":cpuMove==="three"?"A DEEP 3":a.special;
+  if(stopped){
+    if(cpuMove==="dunk"){ await SEQ.stuffed(false); } else { await SEQ.steal(false); }
+    announce(boss?pick1(SHOUTS.readIt): cpuMove==="dunk"?pick1(SHOUTS.stuffed):pick1(SHOUTS.steal));
+    cpuStopped(`${a.name} TRIES ${moveLabel} — ${m.name} SHUTS IT DOWN!`);
+    return;
+  }
+  // cpu shot attempt
+  let makeP;
+  if(boss) makeP=1;
+  else {
+    makeP=L().cpuMake + (cpuMove==="three"?-0.07:0.03) + (S.cpuHeated?CONFIG.cpuHeat.bonus:0);
+    if(con.hit) makeP-=0.10;
+  }
+  const made=Math.random()<makeP;
+  const pts=cpuMove==="three"?3:2;
+  if(made){
+    if(cpuMove==="dunk"||boss){ await SEQ.dunkMake(false, boss); }
+    else if(cpuMove==="special" && a.arch==="PHASE"){ await SEQ.phaseMake(false); }
+    else { await SEQ.threeMake(false, false, false); }
+    SFX.miss();
+    S.cpu+=pts; S.cpuStreak++;
+    const wasHeated=S.cpuHeated;
+    S.cpuHeated=S.cpuStreak>=CONFIG.cpuHeat.at;
+    announce(boss?"UNSTOPPABLE.":pick1(SHOUTS.cpuMake));
+    const g=G(false);
+    FX.pop("+"+pts, g.rimX+24, g.rimY-24, "#ff8eb8");
+    if(S.cpuHeated&&!wasHeated){ await wait(350); announce("CPU HEATING UP!",900); }
+    endPossession(`${a.name} HITS ${moveLabel} FOR ${pts}.`+(correct?"":" YOU BIT ON THE FAKE!"), false);
+  } else {
+    await SEQ.brick(false);
+    announce("CLANK!"); SFX.tap();
+    S.cpuStreak=0; S.cpuHeated=false;
+    endPossession(`${a.name} FORCES ${moveLabel}... OFF THE IRON!`, false);
+  }
+}
+function cpuStopped(line){
+  S.cpuStreak=0; S.cpuHeated=false;
+  gainPips(S.activeIdx, CONFIG.pips.refillOnStop);
+  endPossession(line+" (+1▮)", false);
+}
+
+/* ================================================================
+   TURN FLOW / GAME END
+================================================================ */
+function endPossession(line, playerWasOffense){
+  if(!playerWasOffense) S.round+=1;
+  refreshHUD(); renderCourt(); hideAllActions();
+  $("promptline").textContent=line;
+  $("nextBtn").style.display="block";
+  $("nextBtn").onclick=()=>{
+    SFX.tap();
+    if(playerWasOffense){ playerDefense(); }
+    else if(S.round<=CONFIG.possessions){ playerOffense(); }
+    else if(S.you!==S.cpu){ endGame(); }
+    else { announce("OVERTIME!"); refreshHUD(); playerOffense(); }
+  };
+}
+function startGame(){
+  Object.assign(S,{you:0,cpu:0,round:1,streak:0,fireTier:0,activeIdx:0,cpuActive:0,cpuStreak:0,cpuHeated:false,cpuSpecialsUsed:0,pips:[CONFIG.pips.max,CONFIG.pips.max],aces:[true,true]});
+  $("cpuLbl").textContent=L().team.split(" ")[0];
+  refreshHUD(); renderCourt(); show("game");
+  playerOffense();
+}
+function endGame(){
+  SFX.buzzer();
+  const won=S.you>S.cpu, last=S.ladderIdx===LADDER.length-1;
+  $("fsYou").textContent=S.you; $("fsCpu").textContent=S.cpu;
+  if(won){
+    $("resultWord").textContent="VICTORY!";
+    $("resultBlurb").textContent=S.freePlay?"STILL GOT IT. THE CROWD CHANTS YOUR NAME."
+      : last?"THE NEON PALACE FALLS SILENT...":L().team+" CAN'T BELIEVE IT.";
+    $("resultBtn").textContent=S.freePlay?"LOCKER ROOM ▸":last?"CLAIM THE CROWN ▸":"CONTINUE ▸";
+  } else {
+    $("resultWord").textContent="DEFEAT...";
+    $("resultBlurb").textContent="THE BENCH IS QUIET. RUN IT BACK?";
+    $("resultBtn").textContent="REMATCH ▸";
+  }
+  $("resultBtn").onclick=()=>{
+    SFX.tap();
+    if(!won){ openPick(); return; }
+    if(S.freePlay){ openFreePlayPick(); return; }
+    if(last){ winChampionship(); return; }
+    openRecruit();
+  };
+  show("result");
+}
+
+/* ---------- screens ---------- */
+function openPick(){
+  S.squad=[];
+  const wrap=$("rosterCards"); wrap.innerHTML="";
+  const pool=S.allUnlocked?Object.keys(CRITTERS):S.roster;
+  pool.forEach(key=>{
+    const card=critterCard(key);
+    card.addEventListener("click",()=>{
+      SFX.tap();
+      if(S.squad.includes(key)){ S.squad=S.squad.filter(k=>k!==key); card.classList.remove("sel"); }
+      else if(S.squad.length<2){ S.squad.push(key); card.classList.add("sel"); }
+      $("confirmPick").disabled=S.squad.length!==2;
+    });
+    wrap.appendChild(card);
+  });
+  $("confirmPick").disabled=true;
+  $("pickTitle").textContent=S.ladderIdx===0&&!S.freePlay?"CHOOSE YOUR STARTERS":"CHOOSE YOUR SQUAD";
+  show("pick");
+}
+function openIntro(){
+  $("introArena").textContent=S.freePlay?"FREE PLAY — "+L().district:`GAME ${S.ladderIdx+1} OF ${LADDER.length} — ${L().district}`;
+  $("introTeam").textContent=L().team;
+  $("introBlurb").textContent=L().blurb;
+  const duo=$("introDuo"); duo.innerHTML="";
+  L().duo.forEach(k=>{ const cv=document.createElement("canvas"); drawSprite(cv,k); duo.appendChild(cv); });
+  show("intro");
+}
+function openRecruit(){
+  const candidates=cpuDuo().filter(k=>!S.roster.includes(k));
+  if(candidates.length===0){ nextLadder(); return; }
+  const wrap=$("recruitCards"); wrap.innerHTML="";
+  candidates.forEach(key=>{
+    const card=critterCard(key);
+    card.addEventListener("click",()=>{ S.roster.push(key); SFX.fire(); nextLadder(); });
+    wrap.appendChild(card);
+  });
+  $("skipRecruit").onclick=()=>{ SFX.tap(); nextLadder(); };
+  show("recruit");
+}
+function nextLadder(){ S.ladderIdx+=1; openPick(); }
+function winChampionship(){
+  S.allUnlocked=true;
+  if(!S.roster.includes("GOLDFANG")) S.roster.push("GOLDFANG");
+  const duo=$("champDuo"); duo.innerHTML="";
+  ["GOLDFANG",...S.squad].slice(0,3).forEach(k=>{ const cv=document.createElement("canvas"); drawSprite(cv,k); duo.appendChild(cv); });
+  SFX.fire(); setTimeout(SFX.inferno,400);
+  show("champ");
+}
+function openFreePlayPick(){ S.ladderIdx=Math.floor(Math.random()*LADDER.length); openPick(); }
+
+const FSM={}; // reserved for M2 map-driven flow; M1 uses direct calls above
+
+/* ---------- wires ---------- */
+$("startbtn").addEventListener("click",()=>{ audio(); SFX.fire(); openPick(); });
+$("confirmPick").addEventListener("click",()=>{ SFX.tap(); openIntro(); });
+$("introGo").addEventListener("click",()=>{ SFX.tap(); startGame(); });
+$("champBtn").addEventListener("click",()=>{ SFX.tap(); S.freePlay=true; openFreePlayPick(); });
+$("mute").addEventListener("click",()=>{ MUTED=!MUTED; $("mute").textContent=MUTED?"✕":"♪"; });
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
+
+FX.init(); Ball.init();
+drawGrid($("titleball"), BALL);
+runSelfTests();
+
+</script>
+</body>
+</html>
